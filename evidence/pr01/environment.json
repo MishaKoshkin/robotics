@@ -1,0 +1,23 @@
+{
+  "launch_method": "native",
+  "os": {
+    "name": "Kubuntu",
+    "version": "26.04",
+    "codename": "resolute",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64"
+  },
+  "ros": {
+    "distro": "lyrical",
+    "rmw": "rmw_fastrtps_cpp",
+    "turtlesim": "1.10.9",
+    "ros2cli": "0.40.9",
+    "rclpy": "10.0.11"
+  },
+  "gazebo_version": "Jetty (gz-sim 10.5.0)",
+  "domains": {
+    "working": 16,
+    "broken": 17
+  },
+  "docker_image_digest": null
+}

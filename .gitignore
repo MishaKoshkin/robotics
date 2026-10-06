@@ -1,0 +1,32 @@
+# Course kit (скачивается отдельно, SHA-256 проверяется)
+.course-kit/
+robotics-course-kit-*.tar.gz
+robotics-course-kit-*.sha256.txt
+
+# ROS 2 / colcon: артефакты сборки
+build/
+install/
+log/
+
+# Большие данные
+*.bag
+*.db3
+*.mcap
+rosbag2_*/
+
+# Секреты
+.env
+*.pem
+*.key
+kubeconfig
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Редакторы и система
+.vscode/
+.idea/
+*.swp
+.DS_Store
