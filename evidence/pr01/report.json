@@ -1,41 +1,62 @@
 {
-  "practice": "PR01",
-  "course_kit_version": "replace-with-.course-kit/v1/VERSION",
-  "course_kit_sha256": "replace-with-archive-sha256",
-  "commit": "replace-with-SHA-of-implementation-commit-A",
-  "environment": "native",
+  "schema_version": 1,
+  "practice_id": "PR01",
+  "commit": "1dc1ffa5887b86c379aaf06fb83dcc041a844d9f",
+  "course_kit": {
+    "version": "v1-w05",
+    "archive_sha256": "bca214e3de6f90f9513049dfa0f36fee65ad834da502dc3f3f8fb443517b5197"
+  },
+  "commands": [
+    "ros2 doctor --report > evidence/pr01/doctor.txt 2>&1",
+    "ros2 run turtlesim turtlesim_node",
+    "ros2 run turtlesim turtle_teleop_key",
+    "ros2 node list --no-daemon --spin-time 2",
+    "ros2 topic list -t",
+    "ros2 node info /turtlesim",
+    "POSE_TYPE=$(ros2 topic type /turtle1/pose)",
+    "ros2 topic echo /turtle1/pose --once",
+    "ros2 topic hz /turtle1/pose",
+    "export ROS_DOMAIN_ID=17 && timeout 5s ros2 topic echo /turtle1/pose \"$POSE_TYPE\" --once > evidence/pr01/pose-broken.txt 2>&1",
+    "export ROS_DOMAIN_ID=16 && timeout 5s ros2 topic echo /turtle1/pose \"$POSE_TYPE\" --once > evidence/pr01/pose.txt 2>&1"
+  ],
   "tests": [
     {
       "name": "graph",
       "command": "ros2 node list --no-daemon --spin-time 2; ros2 topic list -t; ros2 node info /turtlesim",
-      "result": "passed"
+      "status": "passed"
     },
     {
       "name": "pose-frequency",
       "command": "ros2 topic hz /turtle1/pose",
+      "status": "passed",
       "result": "62.50 Hz average, ~39 s, 2438 messages"
     },
     {
       "name": "defect-reproduced",
-      "command": "ROS_DOMAIN_ID=17; timeout 5s ros2 topic echo /turtle1/pose \"$POSE_TYPE\" --once",
+      "command": "export ROS_DOMAIN_ID=17; timeout 5s ros2 topic echo /turtle1/pose \"$POSE_TYPE\" --once",
+      "status": "passed",
       "result": "exit=124, only /teleop_turtle visible"
     },
     {
       "name": "defect-fixed",
-      "command": "ROS_DOMAIN_ID=16; timeout 5s ros2 topic echo /turtle1/pose \"$POSE_TYPE\" --once",
+      "command": "export ROS_DOMAIN_ID=16; timeout 5s ros2 topic echo /turtle1/pose \"$POSE_TYPE\" --once",
+      "status": "passed",
       "result": "exit=0, pose received"
     }
   ],
+  "defect": {
+    "reproducer": "teleop и CLI перезапущены с ROS_DOMAIN_ID=17, turtlesim остался в домене 16: ros2 node list показывает только /teleop_turtle, timeout 5s ros2 topic echo /turtle1/pose --once завершается с exit=124 (evidence/pr01/pose-broken.txt)",
+    "root_cause": "ROS_DOMAIN_ID читается при старте процесса, когда создаётся участник DDS; ноды в разных доменах не обнаруживают друг друга, поэтому подписчик из домена 17 не видит издателя /turtle1/pose из домена 16",
+    "proof_after": "teleop и CLI перезапущены с ROS_DOMAIN_ID=16: ros2 node list показывает /teleop_turtle и /turtlesim, timeout 5s ros2 topic echo /turtle1/pose --once завершается с exit=0, поза в evidence/pr01/pose.txt"
+  },
   "claims": {
     "public_tests_passed": true,
     "defect_reproduced": true,
     "defect_fixed": true
   },
-  "defect": {
-    "reproduction": "teleop and CLI restarted with ROS_DOMAIN_ID=17 while turtlesim stayed in domain 16; pose not received within 5 s (exit 124)",
-    "cause": "ROS_DOMAIN_ID is applied at process start; nodes in different domains do not discover each other",
-    "fix": "restart teleop and CLI with ROS_DOMAIN_ID=16"
+  "time": {
+    "contact_academic_hours": 1,
+    "self_study_hours": 1
   },
-  "hours": "replace-with-hours",
   "ai_used": true
 }
