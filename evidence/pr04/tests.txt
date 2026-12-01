@@ -1,0 +1,23 @@
+colcon test --packages-select patrol --event-handlers console_direct+
+Starting >>> patrol  
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.0.2, pluggy-1.6.0
+cachedir: /home/misha/study/robotics/build/patrol/.pytest_cache
+rootdir: /home/misha/study/robotics/src/patrol
+plugins: ament_flake8-0.20.6, ament_lint-0.20.6, ament_pep257-0.20.6, launch_testing-3.9.8, launch_testing_ros-0.29.9, ament_mypy-0.20.6, ament_copyright-0.20.6, ament_xmllint-0.20.6, typeguard-4.4.4, colcon-core-0.21.3, cov-5.0.0
+collecting ...                       
+collected 25 items                                                             
+
+test/test_command.py ....                                                [ 16%]
+test/test_copyright.py s                                                 [ 20%]
+test/test_mypy.py .                                                      [ 24%]
+test/test_patrol.py .........                                            [ 60%]
+test/test_pep257.py .                                                    [ 64%]
+test/test_validation.py ........                                         [ 96%]
+test/test_xmllint.py .                                                   [100%]
+
+---- generated xml file: /home/misha/study/robotics/build/patrol/pytest.xml ----
+======================== 24 passed, 1 skipped in 11.51s ========================
+Finished <<< patrol [18.1s]            
+
+Summary: 1 package finished [18.4s]
