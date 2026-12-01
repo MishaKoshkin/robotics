@@ -3,8 +3,8 @@
   "practice_id": "PR04",
   "commit": "8b61fee55b9566226719ed0b9887f230ccc86b46",
   "course_kit": {
-    "version": "REPLACE_WITH_COURSE_KIT_VERSION",
-    "archive_sha256": "REPLACE_WITH_64_HEX_CHARS"
+    "version": "v1-w05",
+    "archive_sha256": "bca214e3de6f90f9513049dfa0f36fee65ad834da502dc3f3f8fb443517b5197"
   },
   "commands": [
     "colcon build --packages-select patrol --symlink-install",
