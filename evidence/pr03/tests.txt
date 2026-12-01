@@ -1,0 +1,38 @@
+=== colcon test ===
+Starting >>> patrol  
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.0.2, pluggy-1.6.0
+cachedir: /home/misha/study/robotics/build/patrol/.pytest_cache
+rootdir: /home/misha/study/robotics/src/patrol
+plugins: ament_flake8-0.20.6, ament_lint-0.20.6, ament_pep257-0.20.6, launch_testing-3.9.8, launch_testing_ros-0.29.9, ament_mypy-0.20.6, ament_copyright-0.20.6, ament_xmllint-0.20.6, typeguard-4.4.4, colcon-core-0.21.3, cov-5.0.0
+collecting ...                       
+collecting 0 items                                                             
+collected 7 items                                                              
+
+test/test_command.py ...                                                 [ 42%]
+test/test_copyright.py s                                                 [ 57%]
+test/test_mypy.py .                                                      [ 71%]
+test/test_pep257.py .                                                    [ 85%]
+test/test_xmllint.py .                                                   [100%]
+
+---- generated xml file: /home/misha/study/robotics/build/patrol/pytest.xml ----
+======================== 6 passed, 1 skipped in 10.78s =========================
+Finished <<< patrol [17.5s]            
+
+Summary: 1 package finished [17.8s]
+
+=== ros2 topic hz /turtle1/cmd_vel ===
+average rate: 10.001
+        min: 0.100s max: 0.100s std dev: 0.00019s window: 9
+average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00018s window: 19
+average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00016s window: 29
+average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00015s window: 39
+average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00013s window: 49
+average rate: 10.000
+        min: 0.100s max: 0.100s std dev: 0.00013s window: 59
+
+

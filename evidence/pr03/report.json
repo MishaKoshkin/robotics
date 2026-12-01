@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "practice_id": "PR03",
+  "commit": "PR03",
+  "course_kit": {
+    "version": "v1-w05",
+    "archive_sha256": "bca214e3de6f90f9513049dfa0f36fee65ad834da502dc3f3f8fb443517b5197"
+  },
+  "commands": [
+    "source /opt/ros/lyrical/setup.bash",
+    "export ROS_DOMAIN_ID=16",
+    "ros2 pkg create --build-type ament_python --node-name patrol patrol --dependencies rclpy geometry_msgs",
+    "colcon build --packages-select patrol",
+    "colcon test --packages-select patrol --event-handlers console_direct+",
+    "pytest src/patrol/test/test_command.py -v",
+    "ros2 run turtlesim turtlesim_node",
+    "ros2 run patrol patrol",
+    "ros2 topic list | grep cmd_vel",
+    "ros2 topic info /cmd_vel --verbose",
+    "ros2 topic info /turtle1/cmd_vel --verbose",
+    "ros2 run patrol patrol --ros-args -r cmd_vel:=/turtle1/cmd_vel",
+    "ros2 topic hz /turtle1/cmd_vel"
+  ],
+  "tests": [
+    {
+      "name": "build",
+      "command": "colcon build --packages-select patrol",
+      "status": "passed",
+      "result": "1 package finished, exit=0"
+    },
+    {
+      "name": "public-tests",
+      "command": "colcon test --packages-select patrol --event-handlers console_direct+",
+      "status": "passed",
+      "result": "5 passed, 1 skipped (evidence/pr03/tests.txt)"
+    },
+    {
+      "name": "pure-function-tests",
+      "command": "pytest src/patrol/test/test_command.py -v",
+      "status": "passed",
+      "result": "3 passed: no-pose, regular-pose, deterministic"
+    },
+    {
+      "name": "frequency",
+      "command": "ros2 topic hz /turtle1/cmd_vel",
+      "status": "passed",
+      "result": "average rate 10.000 Hz; min/max 0.100s; std dev ~0.00013s"
+    },
+    {
+      "name": "defect-reproduced",
+      "command": "ros2 run patrol patrol; ros2 topic info /cmd_vel --verbose",
+      "status": "passed",
+      "result": "/cmd_vel: Publisher count 1 (patrol), Subscription count 0; pose unchanged"
+    },
+    {
+      "name": "defect-fixed",
+      "command": "ros2 run patrol patrol --ros-args -r cmd_vel:=/turtle1/cmd_vel; ros2 topic info /turtle1/cmd_vel --verbose",
+      "status": "passed",
+      "result": "/turtle1/cmd_vel: 1 publisher (patrol), 1 subscriber (turtlesim); turtle moves along arc"
+    }
+  ],
+  "defect": {
+    "reproducer": "ros2 run patrol patrol: издатель patrol виден в ros2 topic info /cmd_vel --verbose (Publisher count: 1), но Subscription count: 0; у /turtle1/cmd_vel есть подписчик turtlesim, но нет издателя; черепаха не двигается, поза не меняется",
+    "root_cause": "Издатель создан с относительным именем 'cmd_vel'; в корневом namespace оно разрешается в /cmd_vel. turtlesim подписан на /turtle1/cmd_vel. DDS связывает издателя и подписчика только при совпадении полного имени топика (плюс тип и QoS); совпадение типа geometry_msgs/msg/Twist не обеспечивает доставку, так как /cmd_vel и /turtle1/cmd_vel — разные топики",
+    "proof_after": "Исправлено только именем через -r cmd_vel:=/turtle1/cmd_vel (тип, скорость, домен прежние): ros2 topic info /turtle1/cmd_vel --verbose показывает 1 издателя patrol и 1 подписчика turtlesim; /cmd_vel из списка исчезает; черепаха едет по дуге linear.x=0.5, angular.z=0.3; ros2 topic hz даёт 10.000 Гц"
+  },
+  "claims": {
+    "public_tests_passed": true,
+    "defect_reproduced": true,
+    "defect_fixed": true
+  },
+  "time": {
+    "contact_academic_hours": 2,
+    "self_study_hours": 2
+  },
+  "ai_used": true
+}
