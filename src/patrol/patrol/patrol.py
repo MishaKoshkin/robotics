@@ -108,8 +108,6 @@ class Patrol(Node):
             validator = VALIDATORS.get(p.name)
             if validator is None:
                 continue
-            if p.name == 'publish_hz':
-                continue 
             try:
                 ok = validator(float(p.value))
             except (TypeError, ValueError):
