@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "practice_id": "PR04",
+  "commit": "8b61fee55b9566226719ed0b9887f230ccc86b46",
+  "course_kit": {
+    "version": "REPLACE_WITH_COURSE_KIT_VERSION",
+    "archive_sha256": "REPLACE_WITH_64_HEX_CHARS"
+  },
+  "commands": [
+    "colcon build --packages-select patrol --symlink-install",
+    "colcon test --packages-select patrol --event-handlers console_direct+",
+    "colcon test-result --verbose",
+    "ros2 run patrol patrol --ros-args -r cmd_vel:=/turtle1/cmd_vel -p linear_speed:=0.4 -p turn_rate:=-0.2 -p publish_hz:=20.0",
+    "ros2 param set /patrol publish_hz 0.0",
+    "ros2 param get /patrol publish_hz",
+    "ros2 param set /patrol publish_hz 5.0",
+    "ros2 param set /patrol publish_hz -3.0",
+    "ros2 service call /clear std_srvs/srv/Empty",
+    "ros2 action list -t"
+  ],
+  "tests": [
+    {"name": "test_command.py::test_no_pose_gives_zero_command", "status": "passed"},
+    {"name": "test_command.py::test_regular_pose_uses_passed_speeds", "status": "passed"},
+    {"name": "test_command.py::test_pure_function_is_deterministic", "status": "passed"},
+    {"name": "test_command.py::test_pure_function_with_non_default_speeds", "status": "passed"},
+    {"name": "test_validation.py::TestPublishHz::test_normal_change_10_to_5", "status": "passed"},
+    {"name": "test_validation.py::TestPublishHz::test_zero_rejected", "status": "passed"},
+    {"name": "test_validation.py::TestPublishHz::test_negative_rejected", "status": "passed"},
+    {"name": "test_validation.py::TestPublishHz::test_nan_rejected", "status": "passed"},
+    {"name": "test_validation.py::TestPublishHz::test_inf_rejected", "status": "passed"},
+    {"name": "test_validation.py::TestPublishHz::test_bounds", "status": "passed"},
+    {"name": "test_validation.py::TestLinearSpeed::test_range", "status": "passed"},
+    {"name": "test_validation.py::TestTurnRate::test_range", "status": "passed"},
+    {"name": "test_patrol.py", "status": "passed"},
+    {"name": "test_xmllint.py", "status": "passed"},
+    {"name": "test_mypy.py", "status": "passed"},
+    {"name": "test_pep257.py", "status": "passed"},
+    {"name": "test_copyright.py", "status": "skipped"}
+  ],
+  "defect": {
+    "reproducer": "С отключённой проверкой publish_hz (break-коммит): `ros2 param set /patrol publish_hz 0.0` возвращает `Set parameter successful`, затем нода падает с `ZeroDivisionError: division by zero` в `_recreate_timer` (patrol.py:147), процесс `ros2 run` завершается с кодом 1.",
+    "root_cause": "В `_on_set_parameters` блок валидации `publish_hz` был закомментирован, поэтому 0.0 доходило до `_recreate_timer`; `create_timer(1.0 / 0.0)` в Python бросает `ZeroDivisionError`, исключение всплывает через `rclpy.spin` и завершает процесс.",
+    "proof_after": "После fix-коммита (отменяет break): `ros2 param set /patrol publish_hz 0.0` → `Set parameter failure: publish_hz=0.0 rejected (out of range/not finite)`; `ros2 param get /patrol publish_hz` → прежнее значение 20.0; `ros2 param set /patrol publish_hz 5.0` → `Set parameter successful` и лог `publish_hz 20.0 -> 5.0, timer recreated`; `test_validation.py::TestPublishHz::test_zero_rejected` PASSED."
+  },
+  "claims": {
+    "public_tests_passed": true,
+    "defect_reproduced": true,
+    "defect_fixed": true
+  },
+  "time": {
+    "contact_academic_hours": 2,
+    "self_study_hours": 6
+  },
+  "ai_used": true
+}
