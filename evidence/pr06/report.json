@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "practice_id": "PR06",
+  "commit": "aba185e489d67d9f220f1af990b628a4ba03267c",
+  "course_kit": {
+    "version": "v1-w13",
+    "archive_sha256": "17078b00145040ea3015ba3030092cbaa2d85af1446d7e329323452be2f5ee51"
+  },
+  "commands": [
+    "xacro src/course_description/urdf/vehicle.urdf.xacro > /tmp/vehicle.urdf",
+    "check_urdf /tmp/vehicle.urdf",
+    "colcon build --symlink-install --packages-select course_description",
+    "colcon test --packages-select course_description",
+    "colcon test-result --verbose",
+    "ros2 topic info /tf_static --verbose",
+    "ros2 topic echo /tf_static tf2_msgs/msg/TFMessage --qos-reliability reliable --qos-durability transient_local",
+    "ros2 topic echo /tf_static tf2_msgs/msg/TFMessage --qos-reliability reliable --qos-durability volatile"
+  ],
+  "tests": [
+    {
+      "name": "Xacro expansion and check_urdf",
+      "status": "passed"
+    },
+    {
+      "name": "course_description pytest and colcon tests after fix",
+      "status": "passed"
+    },
+    {
+      "name": "test_sensor_parents with lidar parent changed to camera_link",
+      "status": "failed"
+    },
+    {
+      "name": "Late transient_local subscriber receives saved /tf_static transforms",
+      "status": "passed"
+    },
+    {
+      "name": "Late volatile subscriber does not receive saved /tf_static transforms",
+      "status": "passed"
+    }
+  ],
+  "defect": {
+    "reproducer": "В lidar_joint заменить parent link с base_link на camera_link, сохранив прежний offset. После сборки и запуска colcon test --packages-select course_description тест test_sensor_parents завершается ошибкой: ожидался base_link, фактически camera_link.",
+    "root_cause": "Неверно задан родительский фрейм lidar_joint. Из-за этого lidar_link оказывается дочерним фреймом camera_link, а не base_link, что нарушает требуемую структуру TF-дерева.",
+    "proof_after": "Вернуть parent link=\"base_link\" в lidar_joint, выполнить сборку и colcon test --packages-select course_description. Все тесты проходят; frames.md и проверка TF подтверждают, что lidar_link является дочерним фреймом base_link."
+  },
+  "claims": {
+    "public_tests_passed": true,
+    "defect_reproduced": true,
+    "defect_fixed": true
+  },
+  "time": {
+    "contact_academic_hours": 0,
+    "self_study_hours": 2
+  },
+  "ai_used": true
+}
