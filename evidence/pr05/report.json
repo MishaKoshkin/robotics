@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "practice_id": "PR05",
-  "commit": "ЗАМЕНИТЬ_НА_git rev-parse HEAD",
+  "commit": "2b95be73d34db6cf3e1096b8cfc46832ef068a8d",
   "course_kit": {
     "version": "v1-w05",
     "archive_sha256": "bca214e3de6f90f9513049dfa0f36fee65ad834da502dc3f3f8fb443517b5197"
