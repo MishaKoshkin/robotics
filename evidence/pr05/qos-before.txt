@@ -1,0 +1,47 @@
+# PR05 — defect reproduced (reliable subscriber vs best_effort publisher)
+# date: 2026-12-02T00:03:14Z
+# commit: 233040876bc58082cf6e3d834994ac445eb8f928
+
+## ros2 topic list | grep sensor_pose
+/robot_a/sensor_pose
+
+## ros2 topic info /robot_a/sensor_pose -v
+Type: turtlesim_msgs/msg/Pose
+
+Publisher count: 1
+
+Node name: sensor_sim
+Node namespace: /robot_a
+Topic type: turtlesim_msgs/msg/Pose
+Topic type hash: RIHS01_37b07ace09a0ed2c5b774b1410dec972dfd1d292de5656ebc2b075ac646e09c8
+Endpoint type: PUBLISHER
+GID: 01.0f.c5.05.bf.ba.ce.47.00.00.00.00.00.00.13.03
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: pose_relay
+Node namespace: /robot_a
+Topic type: turtlesim_msgs/msg/Pose
+Topic type hash: RIHS01_37b07ace09a0ed2c5b774b1410dec972dfd1d292de5656ebc2b075ac646e09c8
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.c5.05.c0.ba.34.5a.00.00.00.00.00.00.13.04
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+
+## ros2 topic echo --qos-reliability reliable (timeout 5s)
+RESULT: TIMEOUT — no messages (defect reproduced)

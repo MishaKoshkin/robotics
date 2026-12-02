@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "practice_id": "PR05",
+  "commit": "ЗАМЕНИТЬ_НА_git rev-parse HEAD",
+  "course_kit": {
+    "version": "v1-w05",
+    "archive_sha256": "bca214e3de6f90f9513049dfa0f36fee65ad834da502dc3f3f8fb443517b5197"
+  },
+  "commands": [
+    "colcon build --packages-select course_bringup --symlink-install",
+    "ros2 launch course_bringup pr05_system.launch.py namespace:=robot_a reliability:=reliable record:=false",
+    "ros2 topic list | grep sensor_pose",
+    "ros2 topic info /robot_a/sensor_pose -v",
+    "timeout 5 ros2 topic echo /robot_a/sensor_pose --once",
+    "ros2 launch course_bringup pr05_system.launch.py namespace:=robot_a reliability:=best_effort record:=true bag_path:=/tmp/pr05_fixed",
+    "ros2 bag info /tmp/pr05_fixed",
+    "ros2 bag play /tmp/pr05_fixed --qos-profile-overrides-path install/course_bringup/share/course_bringup/config/qos-overrides.yaml",
+    "timeout 10 ros2 topic echo /robot_a/sensor_pose --qos-reliability best_effort --once"
+  ],
+  "tests": [
+    {"name": "qos-before: reliable subscriber receives no data from best_effort publisher", "status": "passed"},
+    {"name": "qos-after: same profile verified on live stream (best_effort)", "status": "passed"},
+    {"name": "qos-after: same profile verified on replay MCAP with QoS overrides", "status": "passed"},
+    {"name": "bag-metadata: single topic /robot_a/sensor_pose in MCAP", "status": "passed"}
+  ],
+  "defect": {
+    "reproducer": "С reliable-подписчиком на /robot_a/sensor_pose: `ros2 topic list` показывает топик, но `ros2 topic echo` (default QoS=reliable) молчит (timeout 5s); `ros2 topic info -v` показывает publisher BEST_EFFORT, subscriber RELIABLE.",
+    "root_cause": "QoS-профили несовместимы по reliability: reliable-подписчик не может принимать данные от best_effort-издателя, DDS не устанавливает связь. Видно по /robot_a/sensor_pose в графе, но сообщения не доставляются.",
+    "proof_after": "После переключения подписчика на best_effort (launch reliability:=best_effort + qos-overrides.yaml при replay): `ros2 topic echo --qos-reliability best_effort` получает сообщение на живом потоке и на повторе записи /tmp/pr05_fixed; `ros2 bag info` показывает ровно один топик /robot_a/sensor_pose."
+  },
+  "claims": {
+    "public_tests_passed": true,
+    "defect_reproduced": true,
+    "defect_fixed": true,
+    "replay_verified": true
+  },
+  "time": {
+    "contact_academic_hours": 2,
+    "self_study_hours": 6
+  },
+  "ai_used": true
+}
